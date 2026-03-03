@@ -1,0 +1,76 @@
+# ProcessGame – Status & Verlauf
+# Stand: 2026-02-19, 23:15 Uhr
+# Conversation ID: 426edef4-f957-4891-8cfb-c4dcbdc440d2
+
+## Projektübersicht
+Interaktives "Process Maze" für die ZHAW – ein Spiel, bei dem Studierende den 
+Prüfungsdurchführungs-Prozess interaktiv durchlaufen. Ergänzt durch eine 
+BPMN 2.0 Visualisierung (pruefungsdurchfuehrung.html) mit Process Mining Heatmap.
+
+## Architektur
+
+### Seiten
+- index.html          → Spieleseite (Start, Maze-Screen, Result-Screen)
+- pruefungsdurchfuehrung.html → BPMN-Prozessvisualisierung mit 3 Views:
+    1. Prozessdiagramm (BPMN mit Swimlanes)
+    2. Mein Pfad (Spielerweg hervorgehoben)
+    3. Process Mining (Heatmap aller Spieler)
+
+### JavaScript-Dateien (js/)
+- process.js       → PROCESS_STEPS Array (22 Schritte), PHASES, LANES
+- app.js           → gameState, startGame(), finishGame(), Screen-Navigation
+- maze.js          → renderCurrentStep(), Fragelogik, Feedback, Loop & Consequence
+- dice.js          → Würfel-Mechanik
+- analytics.js     → LocalStorage + Firebase, computeHeatmapData()
+- leaderboard.js   → renderLeaderboard(), viewPlayerPath(), computePhaseTimes()
+- visualizer.js    → renderResultScreen(), renderProcessFlow() (alte Seite)
+- seed_data.js     → Generiert 10 Fake-Spielergebnisse für Process Mining Demo
+
+### CSS
+- css/style.css    → Hauptstyles für index.html (Game)
+- pruefungsdurchfuehrung.html hat eigene <style> inline
+
+### Externe Abhängigkeit
+- bpmn-visualization v0.44.0 (CDN) für BPMN-Rendering
+
+## Was wurde in dieser Session gemacht
+
+### 1. BPMN Timer Events (Konsequenzen)
+- Konsequenz-Events als intermediateCatchEvent mit timerEventDefinition (Uhr-Symbol ⏱️)
+- Ausgehende Flows von Timer-Events zum nächsten Prozessschritt (_resume Flows)
+- Amber/Gold Styling für Resume-Flows
+- Reset-Logik für _resume Flows in resetAllStyles()
+- Dateien geändert: pruefungsdurchfuehrung.html (Zeilen ~453-460, 554-579, 866-875, 976-980)
+
+### 2. Game-Start-Bug behoben
+- Problem: app.js referenzierte 'step_01' als Startschritt, aber in process.js heisst 
+  der erste Schritt 'step_setup_01' → Spiel blieb stumm nach Start
+- Fix: Beide Stellen in app.js (Zeile 9 + 39) auf 'step_setup_01' geändert
+
+### 3. UI-Verbesserungen
+- finishGame() leitet jetzt zu pruefungsdurchfuehrung.html?view=mypath weiter 
+  (statt alte result-screen)
+- Symbolleiste/Legend unten auf pruefungsdurchfuehrung.html entfernt
+- "Zurück zum Process Maze" Link nach oben verschoben (als top-nav)
+- "← Zurück zum Start" Button im Maze-Screen hinzugefügt (mit Bestätigungsdialog)
+- Leaderboard auf pruefungsdurchfuehrung.html eingebaut (CSS + leaderboard.js + gameState Stub)
+- URL-Parameter-Erkennung: ?view=mypath oder ?view=mining für Auto-View-Switch
+- seed_data.js erstellt: 10 fake Spielergebnisse (Anna M., Ben K., Carla S., etc.)
+
+## Prozessschritte (Kette)
+step_setup_01 → step_setup_02 → transition_1_2 → step_08 → step_08b → 
+step_arrival → step_09 → step_10 → step_late → step_11 → step_instructions → 
+step_12 → step_cheating → step_13 → step_14 → step_15 → step_16 → 
+step_end_announce → step_17 → step_sort → step_18 → step_finish
+
+## Offene Punkte / Noch zu testen
+- [ ] Kompletten Spielablauf im Browser durchspielen und prüfen
+- [ ] Prüfen ob Redirect nach Spielende korrekt funktioniert
+- [ ] Leaderboard auf pruefungsdurchfuehrung.html visuell prüfen
+- [ ] Process Mining Heatmap mit den 10 Fake-Einträgen testen
+- [ ] Prüfen ob "Mein Pfad" View nach Redirect korrekt den letzten Spielpfad zeigt
+- [ ] Seed-Daten: Evtl. seed_data.js entfernen wenn echte Daten vorhanden
+
+## Dev Server
+npx -y http-server . -p 8080 -o
+(im Verzeichnis ProcessGame starten)

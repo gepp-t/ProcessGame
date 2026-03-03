@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prüfungsdurchführung – BPMN Prozess | ZHAW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #0a0a1a;
+      --card: rgba(20, 20, 45, .92);
+      --glass: rgba(255, 255, 255, .05);
+      --border: rgba(255, 255, 255, .1);
+      --blue: #0064A3;
+      --blueL: #3b9dd9;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --pink: #ec4899;
+      --txt: #f0f0ff;
+      --txt2: rgba(240, 240, 255, .65);
+      --muted: rgba(240, 240, 255, .35);
+      --font: 'Inter', -apple-system, system-ui, sans-serif;
+      --la: #6366f1;
+      --lo: #10b981;
+      --ls: #ec4899;
+    }
+
+    html {
+      font-size: 16px
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+      line-height: 1.5
+    }
+
+    /* ─── Header ─── */
+    .hdr {
+      text-align: center;
+      padding: 32px 20px 22px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .hdr::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, .12) 0%, transparent 70%);
+      pointer-events: none;
+      animation: hp 5s ease-in-out infinite
+    }
+
+    @keyframes hp {
+
+      0%,
+      100% {
+        opacity: .5;
+        transform: translateX(-50%) scale(1)
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.1)
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 100px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--blueL);
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1
+    }
+
+    .hdr h1 {
+      font-size: clamp(1.5rem, 4vw, 2.4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      position: relative;
+      z-index: 1
+    }
+
+    .hdr h1 .a {
+      background: linear-gradient(135deg, var(--amber), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .hdr p {
+      color: var(--txt2);
+      font-size: .85rem;
+      margin-top: 6px;
+      position: relative;
+      z-index: 1
+    }
+
+    /* ─── View Toggle ─── */
+    .view-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 20px 16px;
+    }
+
+    .toggle-btn {
+      padding: 8px 20px;
+      border-radius: 100px;
+      border: 1.5px solid var(--border);
+      background: var(--glass);
+      color: var(--txt2);
+      font-family: var(--font);
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .3s;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--blueL);
+      color: var(--txt);
+    }
+
+    .toggle-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, .3), rgba(236, 72, 153, .2));
+      border-color: var(--la);
+      color: var(--txt);
+    }
+
+    /* ─── BPMN Container ─── */
+    .bpmn-wrap {
+      width: 100%;
+      padding: 0 12px 12px;
+    }
+
+    #bpmn-container {
+      width: 100%;
+      height: 750px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 60px rgba(99, 102, 241, .06), 0 4px 24px rgba(0, 0, 0, .3);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ─── Info Panel ─── */
+    .info-panel {
+      max-width: 900px;
+      margin: 16px auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .info-card {
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      font-size: .78rem;
+      color: var(--txt2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card .ic-val {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--txt);
+    }
+
+    /* ─── Legend ─── */
+    .leg {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 14px;
+      margin-top: 4px
+    }
+
+    .leg-i {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .7rem;
+      color: var(--txt2)
+    }
+
+    .leg-d {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    /* ─── Footer ─── */
+    .ft {
+      text-align: center;
+      padding: 16px
+    }
+
+    .ft a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 20px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      background: var(--glass);
+      color: var(--txt2);
+      font-family: var(--font);
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .3s;
+      text-decoration: none
+    }
+
+    .ft a:hover {
+      border-color: var(--blueL);
+      color: var(--txt);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, .15)
+    }
+
+    /* ─── bpmn-visualization overrides ─── */
+    .bpmn-dc-icon-overlay {
+      border-radius: 6px !important;
+      font-family: var(--font) !important;
+      font-weight: 700 !important;
+      font-size: 11px !important;
+    }
+
+    /* ─── Back Button (top) ─── */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px 0;
+    }
+
+    .top-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      background: var(--glass);
+      color: var(--txt2);
+      font-family: var(--font);
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .3s;
+      text-decoration: none;
+    }
+
+    .top-nav a:hover {
+      border-color: var(--blueL);
+      color: var(--txt);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, .15);
+    }
+
+    /* ─── Leaderboard (embedded) ─── */
+    .leaderboard {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .leaderboard-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .leaderboard-empty {
+      text-align: center;
+      color: var(--txt2);
+      font-size: .85rem;
+      padding: 16px;
+    }
+
+    .lb-header,
+    .lb-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 70px 60px 60px 1fr;
+      gap: 4px;
+      padding: 6px 10px;
+      align-items: center;
+      font-size: .78rem;
+      border-radius: 8px;
+    }
+
+    .lb-header {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .lb-row {
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .lb-row:hover {
+      background: var(--glass);
+      border-color: var(--border);
+    }
+
+    .lb-row.current {
+      background: rgba(99, 102, 241, .1);
+      border-color: var(--la);
+    }
+
+    .lb-rank {
+      font-weight: 700;
+    }
+
+    .lb-name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lb-time {
+      color: var(--blueL);
+      font-weight: 600;
+    }
+
+    .lb-errors {
+      font-size: .75rem;
+    }
+
+    .lb-dice-loops {
+      font-size: .75rem;
+      color: var(--txt2);
+    }
+
+    .lb-phases {
+      display: flex;
+      gap: 4px;
+    }
+
+    .phase-time-chip {
+      font-size: .65rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid;
+      font-weight: 600;
+    }
+
+    .lb-section {
+      padding: 16px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Navigation -->
+  <div class="top-nav">
+    <a href="index.html">← Zurück zum Process Maze</a>
+  </div>
+
+  <header class="hdr">
+    <div class="badge">ZHAW Process Science</div>
+    <h1>🏫 <span class="a">Prüfungsdurchführung</span></h1>
+    <p>BPMN 2.0 Prozessmodell – Vom Termin bis zur Abgabe</p>
+  </header>
+
+  <!-- View Toggle -->
+  <div class="view-toggle">
+    <button class="toggle-btn active" id="btn-diagram" onclick="showDiagramView()">📋 Prozessdiagramm</button>
+    <button class="toggle-btn" id="btn-mypath" onclick="showMyPathView()">🟢 Mein Pfad</button>
+    <button class="toggle-btn" id="btn-mining" onclick="showMiningView()">🔥 Process Mining</button>
+  </div>
+
+  <!-- Info Panel (populated dynamically) -->
+  <div class="info-panel" id="info-panel"></div>
+
+  <!-- BPMN Container -->
+  <div class="bpmn-wrap">
+    <div id="bpmn-container"></div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="lb-section">
+    <div id="pd-leaderboard"></div>
+  </div>
+
+  <!-- Load process data & analytics -->
+  <script src="js/process.js"></script>
+  <script src="js/analytics.js"></script>
+  <!-- Seed demo data for process mining (10 fake players) -->
+  <script src="js/seed_data.js"></script>
+  <!-- Stub gameState for leaderboard.js (no game running on this page) -->
+  <script>
+    if (typeof gameState === 'undefined') {
+      var gameState = { lastResult: null };
+    }
+  </script>
+  <script src="js/leaderboard.js"></script>
+
+  <!-- Load bpmn-visualization from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bpmn-visualization@0.44.0/dist/bpmn-visualization.min.js"></script>
+  <script src="js/visualizer.js"></script>
+
+  <script>
+    // ═══════════════════════════════════════════
+    // BPMN Rendering & Interaction using visualizer.js
+    // ═══════════════════════════════════════════
+
+    let bpmnViz = null;
+    let currentView = 'diagram';
+
+    function setActiveToggle(btnId) {
+      document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(btnId).classList.add('active');
+    }
+
+    function showDiagramView() {
+      currentView = 'diagram';
+      setActiveToggle('btn-diagram');
+      clearAllOverlays(bpmnViz);
+      resetAllStyles(bpmnViz);
+      styleDiagram(bpmnViz); // Re-apply beautiful colors
+      updateInfoPanel('diagram');
+    }
+
+    function showMyPathView() {
+      currentView = 'mypath';
+      setActiveToggle('btn-mypath');
+      clearAllOverlays(bpmnViz);
+      resetAllStyles(bpmnViz);
+      if (typeof loadLocalResults === 'function') {
+        const results = loadLocalResults();
+        if (results.length > 0) highlightMyPath(bpmnViz, results[results.length - 1]);
+      }
+      updateInfoPanel('mypath');
+    }
+
+    function showMiningView() {
+      currentView = 'mining';
+      setActiveToggle('btn-mining');
+      clearAllOverlays(bpmnViz);
+      resetAllStyles(bpmnViz);
+      if (typeof computeHeatmapData === 'function') {
+        const heatmap = computeHeatmapData();
+        if (heatmap) showProcessMining(bpmnViz, heatmap);
+      }
+      updateInfoPanel('mining');
+    }
+
+    // ── Info Panel ──
+    function updateInfoPanel(view) {
+      const panel = document.getElementById('info-panel');
+
+      if (view === 'diagram') {
+        const processSteps = PROCESS_STEPS.filter(s => !s.isPhaseTransition && s.type !== 'finish');
+        const gatewayCount = processSteps.filter(s => s.loopTarget != null || s.consequence != null).length;
+        panel.innerHTML = `
+          <div class="info-card"><span class="ic-val">${processSteps.length}</span> Aktivitäten</div>
+          <div class="info-card"><span class="ic-val">${gatewayCount}</span> Entscheidungen (XOR)</div>
+          <div class="info-card"><span class="ic-val">3</span> Swimlanes</div>
+        `;
+      } else if (view === 'mypath') {
+        const results = loadLocalResults();
+        if (results.length === 0) {
+          panel.innerHTML = `<div class="info-card">⚠️ Noch kein Spielergebnis vorhanden. Spiele zuerst das Process Maze!</div>`;
+          return;
+        }
+        const last = results[results.length - 1];
+        const steps = (last.visitedSteps || []).length;
+        const errors = last.errors || 0;
+        const loops = (last.loops || []).length;
+        panel.innerHTML = `
+          <div class="info-card"><span class="ic-val">${last.playerName || 'Spieler'}</span></div>
+          <div class="info-card"><span class="ic-val">${steps}</span> Schritte besucht</div>
+          <div class="info-card"><span class="ic-val">${errors}</span> Fehler</div>
+          <div class="info-card"><span class="ic-val">${loops}</span> Loops</div>
+        `;
+      } else if (view === 'mining') {
+        const heatmap = computeHeatmapData();
+        panel.innerHTML = `
+          <div class="info-card"><span class="ic-val">${heatmap.totalPlayers}</span> Spieler gesamt</div>
+          <div class="info-card"><span class="ic-val">${heatmap.avgErrors.toFixed(1)}</span> ⌀ Fehler</div>
+          <div class="info-card"><span class="ic-val">${heatmap.avgLoops.toFixed(1)}</span> ⌀ Loops</div>
+        `;
+      }
+    }
+
+    // ═══════════════════════════════════════════
+    // Init
+    // ═══════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', () => {
+      initAnalytics();
+      bpmnViz = initBpmn('bpmn-container');
+
+      // Check URL params for auto-view selection (e.g. after game redirect)
+      const params = new URLSearchParams(window.location.search);
+      const viewParam = params.get('view');
+      if (viewParam === 'mypath') {
+        showMyPathView();
+      } else if (viewParam === 'mining') {
+        showMiningView();
+      } else {
+        updateInfoPanel('diagram');
+      }
+
+      // Render leaderboard
+      renderLeaderboard('pd-leaderboard');
+    });
+  </script>
+</body>
+
+</html>

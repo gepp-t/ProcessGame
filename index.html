@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Process Maze – Prüfungsprozess | ZHAW Process Science</title>
+  <meta name="description"
+    content="Interaktives Process Maze zum Prüfungsprozess an der ZHAW. Erlebe den Prozess als Spiel!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- ═══════════════ START SCREEN ═══════════════ -->
+  <section id="start-screen" class="screen active">
+    <div class="start-container">
+      <div class="start-glow"></div>
+      <div class="start-badge">ZHAW Process Science</div>
+      <h1 class="start-title">
+        <span class="title-line">Process</span>
+        <span class="title-line accent">Maze</span>
+      </h1>
+      <p class="start-subtitle">Durchlaufe den Prüfungsprozess interaktiv.<br>Triff Entscheidungen. Erinnere dich.
+        Würfle dein Schicksal.</p>
+
+      <button id="btn-start" class="btn-primary btn-glow" onclick="goToNameScreen()">
+        <span>Spiel starten</span>
+        <span class="btn-arrow">→</span>
+      </button>
+
+      <!-- Direct Process View Link -->
+      <button class="btn-secondary" onclick="window.location.href='pruefungsdurchfuehrung.html'">
+        📊 Prozessübersicht anzeigen
+      </button>
+
+      <!-- Leaderboard on start screen -->
+      <div class="leaderboard-container" id="start-leaderboard"></div>
+
+      <div class="start-footer">
+        <span id="player-count">–</span> Spieler bisher
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ NAME SCREEN ═══════════════ -->
+  <section id="name-screen" class="screen">
+    <div class="start-container">
+      <h1 class="start-title" style="font-size: 2.5rem; margin-bottom: 24px;">Wie heißt du?</h1>
+      <div class="name-input-container">
+        <input type="text" id="player-name" class="name-input" placeholder="Dein Name..." maxlength="20"
+          autocomplete="off">
+      </div>
+      <button id="btn-start-game" class="btn-primary btn-glow" style="margin-top: 16px;" onclick="startGame()">
+        <span>Prozess Starten</span>
+        <span class="btn-arrow">→</span>
+      </button>
+      <div style="margin-top: 24px;">
+        <button class="btn-secondary" onclick="showScreen('start-screen')">← Zurück</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ MAZE SCREEN ═══════════════ -->
+  <section id="maze-screen" class="screen">
+    <!-- Back to Start -->
+    <div style="padding:8px 16px;">
+      <button class="btn-secondary" style="font-size:.75rem;padding:5px 14px;"
+        onclick="if(confirm('Spiel wirklich abbrechen?')) restartGame()">← Zurück zum Start</button>
+    </div>
+
+    <!-- Phase Progress Bar -->
+    <div class="phase-bar">
+      <div class="phase-segments" id="phase-segments"></div>
+    </div>
+
+    <!-- Step Counter -->
+    <div class="step-counter">
+      <span id="step-current">1</span> / <span id="step-total">27</span>
+    </div>
+
+    <!-- In-Game Process View -->
+    <div class="in-game-process-container" id="in-game-process-container"
+      style="width:100%; max-width:800px; background:var(--bg-card); border-radius:var(--radius-md); border:1px solid var(--border-glass); margin-bottom:16px; padding:12px;">
+      <div class="view-toggle" style="margin-bottom:8px; max-width: none;">
+        <button class="toggle-btn active" id="toggle-ingame-mypath" onclick="setInGameProcessView('mypath')">🟢 Mein
+          Pfad</button>
+        <button class="toggle-btn" id="toggle-ingame-mining" onclick="setInGameProcessView('mining')">📊 Process
+          Mining</button>
+        <button class="toggle-btn" id="toggle-ingame-diagram" onclick="setInGameProcessView('diagram')">🗺️
+          Prozessdiagramm</button>
+      </div>
+      <div class="bpmn-container" id="ingame-bpmn-container"
+        style="min-height:350px; height:350px; background-color: #ffffff; border-radius: 8px; overflow: auto;">
+        <div class="bpmn-canvas" id="ingame-bpmn-canvas" style="height:100%;"></div>
+      </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card-container">
+      <div class="card" id="step-card">
+        <div class="card-phase" id="card-phase"></div>
+        <div class="card-icon" id="card-icon"></div>
+        <h2 class="card-title" id="card-title"></h2>
+        <p class="card-description" id="card-description"></p>
+
+        <!-- Options Container (for decision/recall/knowledge) -->
+        <div class="options-container" id="options-container"></div>
+
+        <!-- Dice Container -->
+        <div class="dice-container" id="dice-container" style="display:none;">
+          <div class="dice-scene">
+            <div class="dice" id="dice">
+              <div class="dice-face front">1</div>
+              <div class="dice-face back">6</div>
+              <div class="dice-face right">3</div>
+              <div class="dice-face left">4</div>
+              <div class="dice-face top">2</div>
+              <div class="dice-face bottom">5</div>
+            </div>
+          </div>
+          <button class="btn-dice" id="btn-dice" onclick="rollDice()">🎲 Würfeln!</button>
+          <div class="dice-result" id="dice-result"></div>
+        </div>
+
+        <!-- Info Continue -->
+        <button class="btn-continue" id="btn-continue" style="display:none;" onclick="nextStep()">
+          Weiter <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Feedback Overlay -->
+    <div class="feedback-overlay" id="feedback-overlay">
+      <div class="feedback-card" id="feedback-card">
+        <div class="feedback-icon" id="feedback-icon"></div>
+        <h3 class="feedback-title" id="feedback-title"></h3>
+        <p class="feedback-text" id="feedback-text"></p>
+        <button class="btn-primary" id="feedback-btn" onclick="handleFeedbackContinue()">Weiter</button>
+      </div>
+    </div>
+
+    <!-- Loop Animation Overlay -->
+    <div class="loop-overlay" id="loop-overlay">
+      <div class="loop-content">
+        <div class="loop-icon">🔄</div>
+        <h3>Loop zurück!</h3>
+        <p id="loop-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Result and Process Views are now external in pruefungsdurchfuehrung.html -->
+
+  <!-- Scripts -->
+  <script src="js/process.js"></script>
+  <script src="js/dice.js"></script>
+  <script src="js/maze.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/seed_data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bpmn-visualization@0.44.0/dist/bpmn-visualization.min.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

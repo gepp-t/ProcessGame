@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "bpmn-visualization": "^0.47.0"
+  }
+}
